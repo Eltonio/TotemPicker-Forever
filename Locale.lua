@@ -38,8 +38,6 @@ local L = {
   OPT_CLOSE = "Close the list after a click",
   OPT_TOOLTIPS = "Show tooltips",
   OPT_HIDEBLIZZ = "Hide Blizzard's totem bar",
-  OPT_SHOPPING = "Enable the shopping list",
-  MSG_BEER = "Don't forget to buy beer!",
   OPT_RESETPOS = "Reset position",
   OPT_OPEN = "Open the options",
   OPT_LANG = "Language",
@@ -102,8 +100,6 @@ local F = {
     OPT_CLOSE = "Fermer la liste après un clic",
     OPT_TOOLTIPS = "Afficher les infobulles",
     OPT_HIDEBLIZZ = "Masquer la barre de totems Blizzard",
-    OPT_SHOPPING = "Activer la liste des courses",
-    MSG_BEER = "N'oublie pas d'acheter de la bière !",
     OPT_RESETPOS = "Réinitialiser la position",
     OPT_OPEN = "Ouvrir les options",
     OPT_LANG = "Langue",
@@ -139,6 +135,7 @@ function ns.ApplyLocale(lang)
   if lang == "frFR" then
     for k, v in pairs(F) do L[k] = v end
   end
+  ns.textLocale = (lang == "frFR") and "frFR" or "enUS"
 end
 
 ns.L = L

@@ -270,25 +270,6 @@ local function ScheduleSyncCheck(btn, mouse)
   end)
 end
 
-------------------------------------------------------------------------
--- "Shopping list": joke option for the beta testers, TEMPORARY (remove in the next version).
--- Clicking Mana Spring Totem with the option on prints a reminder in the chat.
-------------------------------------------------------------------------
-local MANA_SPRING = { [5675] = true, [10495] = true, [10496] = true, [10497] = true,
-  [25570] = true, [58771] = true, [58773] = true, [58774] = true }
-local lastBeer = 0
-local function ShoppingList(e)
-  if not (ns.db.shopping and e and e.id) then return end
-  if not MANA_SPRING[e.id] then
-    local name = API.SpellName(5675)
-    if not (name and e.name == name) then return end
-  end
-  local now = GetTime()
-  if now - lastBeer < 1 then return end
-  lastBeer = now
-  ns.Print("|cffffd200" .. L.MSG_BEER .. "|r")
-end
-
 -- Button attributes for a list entry (out of combat only).
 local function SetListAction(b, e)
   b:SetAttribute("tpk-value", e.value)
@@ -326,7 +307,6 @@ local function GetFlyButton(index, k)
     elseif mouse == "MiddleButton" and not down then
       ScheduleSyncCheck(self, mouse)
     end
-    if down ~= false then ShoppingList(e) end
   end)
   header:SetFrameRef("fb" .. index .. "_" .. k, b)
   list[k] = b
@@ -802,9 +782,6 @@ local function Build()
       elseif name == "spell" then
         Bar.UpdateVisuals()
       end
-    end)
-    m:HookScript("PostClick", function(self, mouse, down)
-      if mouse == "LeftButton" and down ~= false then ShoppingList(Data.Entry(self:GetAttribute("spell"))) end
     end)
     mains[i] = m
     CreateFlyout(i)

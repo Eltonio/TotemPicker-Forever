@@ -110,6 +110,7 @@ for _, file in ipairs({"Locale.lua","Core.lua","Data.lua","Bar.lua","Options.lua
   chunk("TotemPickerForever", ns)
 end
 local function fire(e,...) for _,f in ipairs(allFrames) do if f.scripts.OnEvent then f.scripts.OnEvent(f,e,...) end end end
+TotemPickerForeverDB = { shopping = true }  -- saved by 0.3.3 when the temporary option was on
 fire("ADDON_LOADED","TotemPickerForever")
 fire("PLAYER_LOGIN")
 runTimers()
@@ -197,24 +198,11 @@ FullClick(Earth,"RightButton"); FullClick(fb(1,4),"RightButton"); runTimers(); c
 multispellWorks=true
 FullClick(Earth,"RightButton"); FullClick(fb(1,2),"RightButton"); runTimers()
 check(Earth:GetAttribute("spell")==5730 and actions[133]==5730 and not Earth.emptyMark.shown, "picking a totem again restores it")
--- shopping list joke (temporary option)
+-- 0.3.4: the temporary 0.3.3 option is gone
 local function chatHas(t) for _,m in ipairs(CHAT) do if m:find(t,1,true) then return true end end return false end
-check(ns.db.shopping==false, "shopping list off by default")
-CHAT={}; FullClick(Water,"RightButton"); FullClick(fb(3,2),"LeftButton"); check(lastLog()=="CAST 5675" and not chatHas(ns.L.MSG_BEER), "option off: mana spring, no message")
-local shopBox
-for _,f in ipairs(allFrames) do if f.kind=="CheckButton" and f.lastFS and f.lastFS.text==ns.L.OPT_SHOPPING then shopBox=f end end
-if not shopBox then SlashCmdList.TOTEMPICKERFOREVER("options") for _,f in ipairs(allFrames) do if f.kind=="CheckButton" and f.lastFS and f.lastFS.text==ns.L.OPT_SHOPPING then shopBox=f end end end
-check(shopBox ~= nil, "options: shopping list checkbox present")
-if shopBox then shopBox.GetChecked=function() return true end; shopBox.scripts.OnClick(shopBox) end
-check(ns.db.shopping==true, "checkbox turns it on")
-if _G.TotemPickerForeverOptions then _G.TotemPickerForeverOptions:Hide() end
-CHAT={}; FullClick(Water,"RightButton"); FullClick(fb(3,2),"LeftButton"); check(chatHas(ns.L.MSG_BEER), "option on: mana spring in list -> beer message")
-CHAT={}; FullClick(Water,"RightButton"); FullClick(fb(3,1),"LeftButton"); check(not chatHas(ns.L.MSG_BEER), "...not for another water totem")
-FullClick(Water,"RightButton"); FullClick(fb(3,2),"RightButton"); check(Water:GetAttribute("spell")==5675, "mana spring set active")
-CHAT={}; FullClick(Water,"LeftButton"); check(lastLog()=="CAST 5675" and chatHas(ns.L.MSG_BEER), "water button -> beer message too")
-CHAT={}; FullClick(Water,"RightButton"); check(not chatHas(ns.L.MSG_BEER), "...not when opening the list")
-FullClick(Water,"RightButton")
-ns.db.shopping=false
+check(ns.db.shopping==nil, "leftover saved option cleaned at load")
+check(ns.L.OPT_SHOPPING==nil and ns.L.MSG_BEER==nil, "temporary texts removed")
+CHAT={}; FullClick(Water,"RightButton"); FullClick(fb(3,2),"LeftButton"); check(lastLog()=="CAST 5675" and #CHAT==0, "mana spring: cast, no chat message")
 inCombat=false; fire("PLAYER_REGEN_ENABLED"); runTimers()
 -- options layout variations
 for _,o in ipairs({"H","V"}) do for _,d in ipairs({"AUTO","UP","DOWN","LEFT","RIGHT"}) do ns.db.orientation=o; ns.db.flyDir=d; ns.Bar.ApplySettings() end end
@@ -225,7 +213,8 @@ ns.db.locked=false; mover.scripts.OnMouseUp(mover,"RightButton"); check(ns.db.lo
 shift=true; mover.scripts.OnMouseUp(mover,"RightButton"); check(ns.db.locked==true, "shift+right locks")
 mover.scripts.OnEnter(mover); mover.scripts.OnMouseUp(mover,"RightButton"); check(ns.db.locked==false, "shift+right unlocks")
 mover.scripts.OnMouseUp(mover,"MiddleButton"); check(_G.TotemPickerForeverOptions and _G.TotemPickerForeverOptions.shown, "shift+middle opens options")
-SlashCmdList.TOTEMPICKERFOREVER("diag")
+CHAT={}; SlashCmdList.TOTEMPICKERFOREVER("diag")
+check(chatHas("game language: " .. GetLocale()) and chatHas("Language option: AUTO") and chatHas("addon texts: " .. GetLocale()), "diag shows game language, option and addon texts")
 -- cooldown display
 function GetTime() return 200 end
 Frame.SetCooldown=function(self,a,b) self.cdset={a,b} end

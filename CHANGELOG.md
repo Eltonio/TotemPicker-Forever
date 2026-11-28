@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4 (beta)
+- `/tpk diag` now also shows the game language, the Language option and the language of the addon texts, to help with reports.
+- Options: removed a temporary option used during the beta tests.
+
 ## 0.3.3 (beta)
 - Totem lists: new last entry, **empty slot** (greyed element icon with a cross). Any click on it leaves that element empty in the current totem set: it is also cleared in the game's totem bar, so Call of the Elements drops no totem of that element. The element button then shows the crossed icon and does nothing on left click; right click still opens the list to pick a totem again.
 - The choice is saved per totem set (Elements, Ancestors, Spirits), like the totems.

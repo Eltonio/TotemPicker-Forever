@@ -4,7 +4,7 @@ local addonName, ns = ...
 local L = ns.L
 
 ns.name = addonName
-ns.VERSION = "0.3.3"
+ns.VERSION = "0.3.4"
 ns.AUTHOR = "Doel"
 
 ------------------------------------------------------------------------
@@ -250,7 +250,6 @@ ns.defaults = {
   closeOnClick = true,
   tooltips = true,
   hideBlizzard = false,
-  shopping = false,     -- joke option for the beta testers (temporary)
   language = "AUTO",    -- AUTO | enUS | frFR
   page = 1,
   sets = { {}, {}, {} }, -- sets[page][ELEMENT_KEY] = spell (id or name)
@@ -270,6 +269,9 @@ local function Diag()
   P("SecureHandlerWrapScript: " .. yes(type(SecureHandlerWrapScript) == "function")
     .. "  issecretvalue: " .. yes(type(issecretvalue) == "function")
     .. "  SHAMAN_TOTEM_PRIORITIES: " .. yes(type(SHAMAN_TOTEM_PRIORITIES) == "table"))
+  P("game language: " .. tostring(GetLocale and GetLocale())
+    .. "  Language option: " .. tostring(ns.db and ns.db.language)
+    .. "  addon texts: " .. tostring(ns.textLocale))
   if ns.Data then ns.Data.Diag(P) end
   if ns.Bar then ns.Bar.Diag(P) end
 end
@@ -305,6 +307,7 @@ ns.RegisterEvent("ADDON_LOADED", function(_, name)
   TotemPickerForeverDB = ns.CopyDefaults(ns.defaults, TotemPickerForeverDB)
   ns.db = TotemPickerForeverDB
   for p = 1, 3 do ns.db.sets[p] = ns.db.sets[p] or {} end
+  ns.db.shopping = nil -- leftover of a temporary 0.3.3 beta option
   ns.ApplyLocale(ns.db.language)
 end)
 
