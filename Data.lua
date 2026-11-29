@@ -162,13 +162,28 @@ function Data.IsValid(i, value)
   return false
 end
 
--- Totem currently set in the game's totem bar for (page, element), as a value of our list.
+-- What the game's totem bar holds for (page, element), as a value of our list:
+-- a totem, Data.EMPTY, or nil when unknown (then the saved choice is used).
 function Data.GameAssignment(page, i)
   if Data.mode ~= "multicast" then return nil end
-  local id = API.ActionSpell(Data.ActionSlot(page, Data.ELEMENTS[i].slot))
-  if not id then return nil end
-  for _, e in ipairs(Data.totems[i] or {}) do
-    if e.id == id or e.value == id then return e.value end
+  local list = Data.totems[i] or {}
+  if #list == 0 then return nil end
+  local c = API.ActionContent(Data.ActionSlot(page, Data.ELEMENTS[i].slot))
+  if c == nil then return nil end
+  if c == "empty" then
+    -- Only trusted once this page's Call is known: before that the game's slots are unused.
+    if Data.CallForPage(page) then return Data.EMPTY end
+    return nil
+  end
+  for _, e in ipairs(list) do
+    if e.id == c or e.value == c then return e.value end
+  end
+  -- Another rank of a known totem (set long ago): same name.
+  local name = API.SpellName(c)
+  if name then
+    for _, e in ipairs(list) do
+      if e.name == name then return e.value end
+    end
   end
   return nil
 end

@@ -4,7 +4,7 @@ local addonName, ns = ...
 local L = ns.L
 
 ns.name = addonName
-ns.VERSION = "0.3.4"
+ns.VERSION = "1.0.0"
 ns.AUTHOR = "Doel"
 
 ------------------------------------------------------------------------
@@ -170,17 +170,27 @@ function API.IsKnown(id)
   return false
 end
 
--- Spell ID currently stored in an action slot (used for the game's totem bar slots).
-function API.ActionSpell(action)
+-- Content of an action slot (used for the game's totem bar slots):
+-- "empty", the spell ID it holds, or nil when it can't be read.
+function API.ActionContent(action)
   if not (action and API.GetActionInfo) then return nil end
   if API.HasAction then
     local ok, has = pcall(API.HasAction, action)
-    if not ok or not has or ns.IsSecret(has) then return nil end
+    if not ok or ns.IsSecret(has) then return nil end
+    if not has then return "empty" end
   end
   local ok, kind, id = pcall(API.GetActionInfo, action)
   if not ok or ns.IsSecret(kind) or ns.IsSecret(id) then return nil end
+  if kind == nil then return "empty" end
   if kind == "spell" then return id end
   return nil
+end
+
+-- Spell ID currently stored in an action slot, or nil.
+function API.ActionSpell(action)
+  local c = API.ActionContent(action)
+  if c == "empty" then return nil end
+  return c
 end
 
 -- Base cooldown of a spell in seconds (static data), or nil if unknown.

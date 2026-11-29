@@ -25,9 +25,10 @@ function GetMultiCastTotemSpells(slot) return unpack(TOTEMS[slot]) end
 SECRET=false
 function issecretvalue(v) return SECRET and v=="SECRET" end
 function GetSpellBaseCooldown(id) if id==5730 then return 30000,0 end return 0,1500 end
+RANK_OF = { [6375]=5394 }  -- 6375 = an older rank of Healing Stream (same name)
 C_Spell = { GetSpellCooldown=function(id) if SECRET then return {startTime="SECRET",duration="SECRET"} end if id==5730 then return {startTime=GetTime()-5,duration=30} end return {startTime=GetTime(),duration=1} end,
   GetSpellCooldownDuration=function(id) return {obj=id} end,
-  GetSpellName=function(id) return "S"..tostring(id) end, GetSpellTexture=function(id) return "tex"..tostring(id) end }
+  GetSpellName=function(id) return "S"..tostring(RANK_OF[id] or id) end, GetSpellTexture=function(id) return "tex"..tostring(id) end }
 local known = { [66842]=true, [66843]=true, [36936]=true }
 function IsPlayerSpell(id) return known[id] or false end
 local actions = { [133]=8075 }  -- game bar: page1 earth = Strength of Earth
@@ -123,7 +124,8 @@ local fly = function(i) return H:GetFrameRef("flyout"..i) end
 local fb = function(i,k) return H:GetFrameRef("fb"..i.."_"..k) end
 
 check(Earth:GetAttribute("spell")==8075, "earth active imported from game bar (8075)")
-check(Fire:GetAttribute("spell")==3599, "fire defaults to first known")
+check(Fire:GetAttribute("spell")==0 and Fire.emptyMark.shown, "fire: game slot empty (Elements known) -> empty slot shown")
+check(Earth:GetAttribute("tpk-p3")==8071 and Fire:GetAttribute("tpk-p3")==3599, "page 3 (Spirits not known): empty game slots not trusted, first totem")
 check(Air.shown==false, "air hidden (no totem known)")
 check(TotemPickerForeverCall:GetAttribute("spell")==66842, "call = Elements")
 check(Fire.timer.text ~= nil, "timer api ok")
@@ -157,7 +159,7 @@ n=#LOG; FullClick(TotemPickerForeverCall,"RightButton")
 check(#LOG==n, "right on call switches without casting")
 check(H:GetAttribute("tpk-page")==2 and ns.db.page==2, "page = 2")
 check(TotemPickerForeverCall:GetAttribute("spell")==66843, "call button = Ancestors")
-check(Earth:GetAttribute("spell")==8071, "earth shows page-2 default (first known)")
+check(Earth:GetAttribute("spell")==0, "earth page 2: game slot empty -> empty slot")
 check(fb(1,1):GetAttribute("action")==137, "earth list now targets slot 137")
 FullClick(Earth,"RightButton"); FullClick(fb(1,3),"RightButton")
 check(actions[137]==8075, "page-2 earth assigned in game slot 137")
@@ -198,6 +200,14 @@ FullClick(Earth,"RightButton"); FullClick(fb(1,4),"RightButton"); runTimers(); c
 multispellWorks=true
 FullClick(Earth,"RightButton"); FullClick(fb(1,2),"RightButton"); runTimers()
 check(Earth:GetAttribute("spell")==5730 and actions[133]==5730 and not Earth.emptyMark.shown, "picking a totem again restores it")
+-- another rank of a known totem in the game's bar: recognised by its name
+inCombat=false; actions[135]=6375; ns.Bar.Refresh()
+check(Water:GetAttribute("spell")==5394 and ns.db.sets[1].WATER==5394, "older rank in game slot -> same totem shown")
+actions[135]=99999; ns.Bar.Refresh()
+check(Water:GetAttribute("spell")==5394, "unknown spell in game slot -> saved choice kept")
+actions[135]=nil; ns.Bar.Refresh()
+check(Water:GetAttribute("spell")==0, "game slot emptied elsewhere -> empty slot shown")
+inCombat=true
 -- 0.3.4: the temporary 0.3.3 option is gone
 local function chatHas(t) for _,m in ipairs(CHAT) do if m:find(t,1,true) then return true end end return false end
 check(ns.db.shopping==nil, "leftover saved option cleaned at load")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+- First public release.
+- The bar now always shows what the game's totem bar holds, so it matches what Call of the Elements drops: a slot left empty in the game's bar shows as the empty slot, and a totem set there with an older rank is recognised. Before, the bar could show a totem that the Call would not drop.
+
 ## 0.3.4 (beta)
 - `/tpk diag` now also shows the game language, the Language option and the language of the addon texts, to help with reports.
 - Options: removed a temporary option used during the beta tests.
